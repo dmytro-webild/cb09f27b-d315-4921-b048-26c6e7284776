@@ -42,7 +42,7 @@ const mediaCards: MediaCard[] = [
   {
     id: "event-highlights",
     caption: "Event Highlights",
-    videoSrc: "video://event highlights luxury catering waiters",
+    videoSrc: "https://storage.googleapis.com/webild/users/user_3GCXkgaOrxONyQE8SfG9tbExgNj/uploaded-1796623269166-0ho181ji.mp4",
     posterSrc: "https://img.b2bpic.net/free-photo/happy-waiter-giving-beer-his-customers-while-serving-them-bar_637285-4028.jpg",
   },
   {
