@@ -47,7 +47,7 @@ export default function HomePage() {
             variant: "outline"
           }}
           scrollLabel="Scroll to discover"
-          introDelay={2.5}
+          introDelay={2.1}
         />
       </div>
 
