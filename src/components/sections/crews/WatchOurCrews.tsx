@@ -30,7 +30,7 @@ const mediaCards: MediaCard[] = [
   {
     id: "outdoor-grill",
     caption: "Outdoor Grill Station",
-    videoSrc: "video://outdoor grill station event staffing catering",
+    videoSrc: "https://storage.googleapis.com/webild/users/user_3GCXkgaOrxONyQE8SfG9tbExgNj/uploaded-1796623193278-sj655kh0.mp4",
     posterSrc: "https://img.b2bpic.net/free-photo/meat-barbecue-grill-nature_23-2148199440.jpg",
   },
   {
