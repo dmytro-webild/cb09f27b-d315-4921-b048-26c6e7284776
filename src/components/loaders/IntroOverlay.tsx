@@ -19,7 +19,9 @@ const POLYGONS = {
 export default function IntroOverlay({ onComplete }: IntroOverlayProps) {
   const reduce = useReducedMotion();
   const [isSkipped, setIsSkipped] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
   const [isDone, setIsDone] = useState(false);
+  const [count, setCount] = useState(0);
 
   const triggerSiteIntro = useCallback(() => {
     if (typeof window !== "undefined") {
@@ -36,6 +38,27 @@ export default function IntroOverlay({ onComplete }: IntroOverlayProps) {
     }, 300);
   }, [triggerSiteIntro, onComplete]);
 
+  // Smooth counter 00-100 over 0 - 1.9s
+  useEffect(() => {
+    if (reduce || isSkipped) return;
+    const startTime = performance.now();
+    const duration = 1900; // 1.9s
+    let frameId: number;
+
+    const updateCounter = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      setCount(Math.floor(progress * 100));
+      if (progress < 1) {
+        frameId = requestAnimationFrame(updateCounter);
+      }
+    };
+
+    frameId = requestAnimationFrame(updateCounter);
+    return () => cancelAnimationFrame(frameId);
+  }, [reduce, isSkipped]);
+
+  // Timeline & Exit sequence handling
   useEffect(() => {
     if (reduce) {
       triggerSiteIntro();
@@ -46,25 +69,27 @@ export default function IntroOverlay({ onComplete }: IntroOverlayProps) {
       return () => clearTimeout(t);
     }
 
-    // Timeline steps:
-    // At 1.9s: zoom through begins & trigger site intro
-    const tZoom = setTimeout(() => {
+    // At 2.1s: start exit sequence & reveal hero (trigger site intro)
+    const tExit = setTimeout(() => {
+      setIsExiting(true);
       triggerSiteIntro();
-    }, 1900);
+    }, 2100);
 
-    // At 2.7s: complete & unmount
+    // At 2.9s: complete exit & unmount overlay
     const tEnd = setTimeout(() => {
       setIsDone(true);
       onComplete?.();
-    }, 2700);
+    }, 2900);
 
     return () => {
-      clearTimeout(tZoom);
+      clearTimeout(tExit);
       clearTimeout(tEnd);
     };
   }, [reduce, triggerSiteIntro, onComplete]);
 
   if (isDone) return null;
+
+  const vinanzaLetters = ["V", "I", "N", "A", "N", "Z", "A"];
 
   return (
     <div
@@ -75,189 +100,188 @@ export default function IntroOverlay({ onComplete }: IntroOverlayProps) {
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") skip();
       }}
-      className={`fixed inset-0 z-[9999] bg-background cursor-pointer select-none flex flex-col items-center justify-center overflow-hidden transition-opacity duration-300 ${
-        isSkipped ? "opacity-0 pointer-events-none" : "opacity-100"
-      }`}
+      className="fixed inset-0 z-[9999] select-none cursor-pointer overflow-hidden pointer-events-auto"
     >
+      {/* Black Background Overlay: lifts translateY 0 to -100% at 2.1s - 2.9s */}
+      <motion.div
+        className="absolute inset-0 bg-background"
+        initial={{ y: "0%" }}
+        animate={isExiting || isSkipped ? { y: "-100%" } : { y: "0%" }}
+        transition={
+          isSkipped
+            ? { duration: 0.3, ease: "easeOut" }
+            : { duration: 0.8, ease: [0.77, 0, 0.175, 1] }
+        }
+      />
+
       {/* Reduced Motion fallback fade */}
       {reduce ? (
         <motion.div
           initial={{ opacity: 1 }}
           animate={{ opacity: 0 }}
           transition={{ duration: 0.5 }}
-          className="flex flex-col items-center justify-center"
+          className="relative z-10 flex flex-col items-center justify-center w-full h-full"
         >
-          <svg viewBox="0 0 100 93.64" className="w-36 md:w-44 text-accent" fill="currentColor">
+          <svg viewBox="0 0 100 93.64" className="w-[56px] h-auto text-accent" fill="currentColor">
             <polygon points={POLYGONS.leftOutline} />
             <polygon points={POLYGONS.rightOutline} />
             <polygon points={POLYGONS.leftBar} />
             <polygon points={POLYGONS.rightBar} />
             <polygon points={POLYGONS.centerBar} />
           </svg>
+          <h1 className="mt-4 font-heading text-4xl text-accent tracking-[0.15em]">VINANZA</h1>
         </motion.div>
       ) : (
-        /* Full Animated Sequence */
+        /* Main Editorial Intro Content: Drifts up 20px and fades out on Exit (2.1s) */
         <motion.div
-          className="relative flex flex-col items-center justify-center w-full h-full"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: [1, 1, 0] }}
-          transition={{ times: [0, 0.703, 1], duration: 2.7, ease: "easeOut" }}
+          className="relative z-10 w-full h-full flex flex-col items-center justify-center px-6"
+          initial={{ opacity: 1, y: 0 }}
+          animate={isExiting || isSkipped ? { opacity: 0, y: -20 } : { opacity: 1, y: 0 }}
+          transition={
+            isSkipped
+              ? { duration: 0.25 }
+              : { duration: 0.6, ease: [0.33, 1, 0.68, 1] }
+          }
         >
-          {/* Emblem Wrapper: handles zoom-through from 1.9s to 2.7s */}
-          <motion.div
-            className="relative flex items-center justify-center w-36 md:w-44 aspect-[100/93.64]"
-            style={{ transformOrigin: "58.78% 46.82%" }} // Centered on gap between center and right bar
-            initial={{ scale: 1, filter: "blur(0px)", opacity: 1 }}
-            animate={{
-              scale: [1, 1, 40],
-              filter: ["blur(0px)", "blur(0px)", "blur(20px)"],
-              opacity: [1, 1, 0],
-            }}
-            transition={{
-              duration: 2.7,
-              times: [0, 0.703, 1], // 1.9s / 2.7s = ~0.703
-              ease: [0.7, 0, 0.84, 0],
-            }}
-          >
-            <svg viewBox="0 0 100 93.64" className="w-full h-full overflow-visible" fill="none">
+          {/* Centered Emblem (56px wide, gold accent) */}
+          <div className="w-[56px] aspect-[100/93.64] relative flex items-center justify-center">
+            <svg viewBox="0 0 100 93.64" className="w-full h-full overflow-visible text-accent" fill="none">
               <defs>
-                {/* Glint Gradients */}
-                <linearGradient id="glint-grad" x1="0" y1="1" x2="0" y2="0">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-                  <stop offset="50%" stopColor="#ffffff" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-                </linearGradient>
-
-                {/* Clip Paths for Bars */}
-                <clipPath id="clip-left-bar">
+                <clipPath id="clip-intro-left-bar">
                   <polygon points={POLYGONS.leftBar} />
                 </clipPath>
-                <clipPath id="clip-right-bar">
+                <clipPath id="clip-intro-right-bar">
                   <polygon points={POLYGONS.rightBar} />
                 </clipPath>
-                <clipPath id="clip-center-bar">
+                <clipPath id="clip-intro-center-bar">
                   <polygon points={POLYGONS.centerBar} />
                 </clipPath>
               </defs>
 
-              {/* 0.0-0.4s: Outline Chevrons fade in and slide inward */}
+              {/* 0-0.8s: Chevrons fade in */}
               <motion.polygon
                 points={POLYGONS.leftOutline}
-                fill="var(--accent, #d4af37)"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.4, ease: "easeOut", delay: 0 }}
+                fill="currentColor"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.4, delay: 0, ease: "easeOut" }}
               />
               <motion.polygon
                 points={POLYGONS.rightOutline}
-                fill="var(--accent, #d4af37)"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.4, ease: "easeOut", delay: 0 }}
+                fill="currentColor"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.4, delay: 0, ease: "easeOut" }}
               />
 
-              {/* 0.4-1.3s: Bars rise sequentially (Left -> Right -> Center) from translateY(60px) with clip-path reveals */}
-
-              {/* LEFT BAR (0.4s - 0.9s) */}
-              <g clipPath="url(#clip-left-bar)">
+              {/* 0-0.8s: Bars rise one by one with bottom clip-path reveal */}
+              {/* Left Bar (0.0s - 0.5s) */}
+              <g clipPath="url(#clip-intro-left-bar)">
                 <motion.polygon
                   points={POLYGONS.leftBar}
-                  fill="var(--accent, #d4af37)"
-                  initial={{ translateY: 60, opacity: 0, clipPath: "inset(0% 0% 100% 0%)" }}
-                  animate={{ translateY: 0, opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
-                  transition={{
-                    duration: 0.5,
-                    delay: 0.4,
-                    ease: [0.34, 1.3, 0.64, 1], // slight overshoot settle
-                  }}
-                />
-                {/* Light glint sweep running up the bar as it lands */}
-                <motion.rect
-                  x="0"
-                  y="0"
-                  width="100"
-                  height="30"
-                  fill="url(#glint-grad)"
-                  initial={{ translateY: 100, opacity: 0 }}
-                  animate={{ translateY: -30, opacity: [0, 1, 0] }}
-                  transition={{ duration: 0.4, delay: 0.75, ease: "easeInOut" }}
+                  fill="currentColor"
+                  initial={{ translateY: 50, opacity: 0 }}
+                  animate={{ translateY: 0, opacity: 1 }}
+                  transition={{ duration: 0.5, delay: 0, ease: [0.16, 1, 0.3, 1] }}
                 />
               </g>
 
-              {/* RIGHT BAR (0.6s - 1.1s) */}
-              <g clipPath="url(#clip-right-bar)">
+              {/* Right Bar (0.15s - 0.65s) */}
+              <g clipPath="url(#clip-intro-right-bar)">
                 <motion.polygon
                   points={POLYGONS.rightBar}
-                  fill="var(--accent, #d4af37)"
-                  initial={{ translateY: 60, opacity: 0, clipPath: "inset(0% 0% 100% 0%)" }}
-                  animate={{ translateY: 0, opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
-                  transition={{
-                    duration: 0.5,
-                    delay: 0.6,
-                    ease: [0.34, 1.3, 0.64, 1], // slight overshoot settle
-                  }}
-                />
-                {/* Light glint sweep */}
-                <motion.rect
-                  x="0"
-                  y="0"
-                  width="100"
-                  height="30"
-                  fill="url(#glint-grad)"
-                  initial={{ translateY: 100, opacity: 0 }}
-                  animate={{ translateY: -30, opacity: [0, 1, 0] }}
-                  transition={{ duration: 0.4, delay: 0.95, ease: "easeInOut" }}
+                  fill="currentColor"
+                  initial={{ translateY: 50, opacity: 0 }}
+                  animate={{ translateY: 0, opacity: 1 }}
+                  transition={{ duration: 0.5, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
                 />
               </g>
 
-              {/* CENTER BAR (0.8s - 1.3s) */}
-              <g clipPath="url(#clip-center-bar)">
+              {/* Center Bar (0.3s - 0.8s) */}
+              <g clipPath="url(#clip-intro-center-bar)">
                 <motion.polygon
                   points={POLYGONS.centerBar}
-                  fill="var(--accent, #d4af37)"
-                  initial={{ translateY: 60, opacity: 0, clipPath: "inset(0% 0% 100% 0%)" }}
-                  animate={{ translateY: 0, opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
-                  transition={{
-                    duration: 0.5,
-                    delay: 0.8,
-                    ease: [0.34, 1.3, 0.64, 1], // slight overshoot settle
-                  }}
-                />
-                {/* Light glint sweep */}
-                <motion.rect
-                  x="0"
-                  y="0"
-                  width="100"
-                  height="30"
-                  fill="url(#glint-grad)"
-                  initial={{ translateY: 100, opacity: 0 }}
-                  animate={{ translateY: -30, opacity: [0, 1, 0] }}
-                  transition={{ duration: 0.4, delay: 1.15, ease: "easeInOut" }}
+                  fill="currentColor"
+                  initial={{ translateY: 50, opacity: 0 }}
+                  animate={{ translateY: 0, opacity: 1 }}
+                  transition={{ duration: 0.5, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
                 />
               </g>
             </svg>
+          </div>
+
+          {/* VINANZA (large display serif, gold accent, letters rise from mask 0.5s-1.4s, staggered 0.06s) */}
+          <div className="mt-6 flex items-center justify-center overflow-hidden">
+            {vinanzaLetters.map((char, index) => (
+              <div key={index} className="overflow-hidden inline-block py-1">
+                <motion.span
+                  className="inline-block font-heading text-5xl sm:text-7xl md:text-8xl lg:text-9xl text-accent tracking-[0.14em] uppercase font-normal leading-none"
+                  initial={{ y: "110%" }}
+                  animate={{ y: "0%" }}
+                  transition={{
+                    duration: 0.45,
+                    delay: 0.5 + index * 0.06,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                >
+                  {char}
+                </motion.span>
+              </div>
+            ))}
+          </div>
+
+          {/* EVENT STAFFING (small ivory caps, wide letter-spacing fading in at 1.3s, tightening 0.6em -> 0.35em) */}
+          <motion.p
+            className="mt-3 sm:mt-4 font-mono text-xs sm:text-sm text-foreground/80 uppercase font-medium"
+            initial={{ opacity: 0, letterSpacing: "0.6em" }}
+            animate={{ opacity: 1, letterSpacing: "0.35em" }}
+            transition={{ duration: 0.6, delay: 1.3, ease: "easeOut" }}
+          >
+            EVENT STAFFING
+          </motion.p>
+
+          {/* Outer Edges: NEW YORK CITY (left) and LONG ISLAND (right) sliding in 20px at 1.0s */}
+          <motion.div
+            className="absolute left-6 md:left-12 top-1/2 -translate-y-1/2 hidden sm:block font-heading text-xs md:text-sm tracking-[0.25em] text-foreground/70 uppercase"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 1.0, ease: "easeOut" }}
+          >
+            NEW YORK CITY
           </motion.div>
 
-          {/* 1.3-1.8s: "VINANZA" and "EVENT STAFFING" fade up */}
           <motion.div
-            className="absolute bottom-[20%] flex flex-col items-center text-center px-4 pointer-events-none"
-            initial={{ opacity: 0, y: 15 }}
-            animate={{
-              opacity: [0, 0, 1, 1, 0],
-              y: [15, 15, 0, 0, -10],
-            }}
-            transition={{
-              duration: 2.7,
-              times: [0, 0.481, 0.666, 0.703, 1], // 1.3s fade up to 1.8s, holds, then fades at 1.9s zoom
-              ease: "easeOut",
-            }}
+            className="absolute right-6 md:left-auto md:right-12 top-1/2 -translate-y-1/2 hidden sm:block font-heading text-xs md:text-sm tracking-[0.25em] text-foreground/70 uppercase"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 1.0, ease: "easeOut" }}
           >
-            <h1 className="font-heading text-3xl md:text-4xl font-normal tracking-[0.25em] text-accent uppercase">
-              VINANZA
-            </h1>
-            <p className="mt-2 font-mono text-xs md:text-sm font-medium tracking-[0.4em] text-foreground uppercase">
-              EVENT STAFFING
-            </p>
+            LONG ISLAND
+          </motion.div>
+
+          {/* Bottom-Left: thin vertical gold line with a counter 00-100 (0-1.9s) */}
+          <div className="absolute bottom-8 left-6 md:bottom-12 md:left-12 flex items-end gap-3 pointer-events-none">
+            <div className="relative w-[1px] h-[80px] bg-white/10 overflow-hidden">
+              <motion.div
+                className="w-full bg-accent"
+                initial={{ height: "0%" }}
+                animate={{ height: "100%" }}
+                transition={{ duration: 1.9, ease: "linear" }}
+              />
+            </div>
+            <span className="font-mono text-xs md:text-sm text-accent tracking-wider">
+              {String(count).padStart(2, "0")}
+            </span>
+          </div>
+
+          {/* Bottom-Center: thin marquee fading in at 1.2s */}
+          <motion.div
+            className="absolute bottom-8 md:bottom-12 left-1/2 -translate-x-1/2 pointer-events-none font-mono text-[10px] sm:text-xs tracking-[0.2em] text-foreground/60 uppercase whitespace-nowrap"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 1.2, ease: "easeOut" }}
+          >
+            WAITERS · BARTENDERS · CAPTAINS · KITCHEN STAFF ·
           </motion.div>
         </motion.div>
       )}
