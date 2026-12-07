@@ -465,7 +465,7 @@ function CodeModel({ model, ...rest }: RigProps & { model: ReactNode }) {
 
 function Rig({ store, source, build, look, node, size, finishes, hide, motion: fixedMotion, idle, zoom = 1 }: RigProps & { source: THREE.Object3D; build?: number; look?: Look }) {
   const rig = useMemo(() => buildRig(source, node, size, finishes, hide, build !== undefined, look), [source, build, node, size, finishes, hide, look]);
-  const { invalidate, scene, setDpr } = useThree();
+  const { invalidate, scene } = useThree();
 
   useLayoutEffect(() => {
     if (build === undefined) return;
@@ -475,8 +475,8 @@ function Rig({ store, source, build, look, node, size, finishes, hide, motion: f
   }, [rig, source, build, invalidate]);
 
   useEffect(() => {
-    if (rig.tris > 150000 && window.innerWidth < 880) setDpr(1);
-  }, [rig, setDpr]);
+    // Keep native DPR without tris-based resolution downsampling
+  }, [rig]);
 
   useEffect(() => {
     setModelParts(rig.parts.length > 1 ? rig.parts.map((p) => ({ part: p.hover, name: partName(p.hover) })) : []);
@@ -742,7 +742,7 @@ const NO_FINISHES: Finishes = {};
 const NO_HIDE: string[] = [];
 
 export default function ModelStage({ src = DEFAULT_SRC, model, node, size = 2.26, finishes, hide, shape, fixed, autoRotate = 9, float = 1, pointer = 1, dpr, scale = 1, skipIntro = false }: ModelStageProps) {
-  const [dprRange] = useState<[number, number]>(() => [1, dpr ? (typeof window !== "undefined" && window.innerWidth < 880 ? dpr.sm : dpr.lg) : 1.5]);
+  const [dprRange] = useState<[number, number]>(() => [1, dpr ? (typeof window !== "undefined" && window.innerWidth < 880 ? dpr.sm : dpr.lg) : Math.min(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 2, 2)]);
   const watch = src === MODEL_URL;
   node ??= watch ? "theWatch" : undefined;
   finishes ??= NO_FINISHES;
@@ -785,7 +785,7 @@ export default function ModelStage({ src = DEFAULT_SRC, model, node, size = 2.26
       }}
       data-model-stage
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-40 h-lvh"
+      className="pointer-events-none fixed inset-x-0 top-0 z-40 h-lvh size-full"
     >
       <Canvas
         frameloop="demand"
@@ -794,14 +794,7 @@ export default function ModelStage({ src = DEFAULT_SRC, model, node, size = 2.26
         dpr={dprRange}
         camera={{ position: [0, 0, 10], fov: 25, near: 0.1, far: 60 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-        onCreated={({ gl, setDpr }) => {
-          if (!dpr) return;
-          const ctx = gl.getContext();
-          const info = ctx.getExtension("WEBGL_debug_renderer_info");
-          const renderer = String(info ? ctx.getParameter(info.UNMASKED_RENDERER_WEBGL) : ctx.getParameter(ctx.RENDERER));
-          if (/swiftshader|llvmpipe|software|basic render/i.test(renderer)) setDpr(0.5);
-        }}
-        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
       >
         <ModelErrorBoundary key={shape ?? src} onError={(error) => {
           ready();

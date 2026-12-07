@@ -27,8 +27,8 @@ export default function HomePage() {
           }
         }}
         dpr={{
-          lg: 1.5,
-          sm: 1.25
+          lg: 2,
+          sm: 2
         }}
       />
 
