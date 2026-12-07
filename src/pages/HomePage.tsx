@@ -5,10 +5,37 @@ import ProcessBentoPanels from "@/components/sections/features/ProcessBentoPanel
 import WatchOurCrews from "@/components/sections/crews/WatchOurCrews";
 import FaqHairlineIndex from "@/components/sections/faq/FaqHairlineIndex";
 import ContactUnderlineForm from "@/components/sections/contact/ContactUnderlineForm";
+import ModelStage from "@/components/kit/ModelStage";
+import LoaderWordmarkHandoff from "@/components/loaders/LoaderWordmarkHandoff";
+import VinanzaEmblemModel from "@/components/models/VinanzaEmblemModel";
 
 export default function HomePage() {
   return (
     <>
+      <ModelStage
+        model={<VinanzaEmblemModel />}
+        fixed={{
+          sm: {
+            y: 0.8,
+            scale: 0.7
+          },
+          scroll: {
+            rotate: 540,
+            tilt: 14,
+            scale: 0.08,
+            x: 0.05
+          }
+        }}
+        dpr={{
+          lg: 1.5,
+          sm: 1.25
+        }}
+      />
+
+      <LoaderWordmarkHandoff
+        brand="VINANZA"
+      />
+
       <div id="hero" data-webild-section="HeroShapeSplit" data-webild-section-id="HeroShapeSplit-1" data-section="hero" className="relative z-[45]">
         <HeroShapeSplit
           tag="NEW YORK CITY · LONG ISLAND"

@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from "motion/react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useKitMotion } from "@/components/kit/kitMotion";
-import VinanzaEmblemHeroCanvas from "@/components/models/VinanzaEmblemHeroCanvas";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -91,7 +90,6 @@ const HeroShapeSplit = ({
       aria-label={ariaLabel ?? "Intro"}
       className={cn("relative overflow-x-clip text-foreground", className)}
     >
-      <VinanzaEmblemHeroCanvas />
       <div className="relative min-h-svh overflow-hidden">
         <div className="relative mx-auto flex min-h-svh w-[var(--container)] flex-col pb-[clamp(4rem,12svh,7rem)] pt-[clamp(6.5rem,15svh,10rem)] lg:pt-[clamp(7rem,17svh,10rem)]">
           <div className="relative z-10 flex flex-col items-start lg:w-3/4">
