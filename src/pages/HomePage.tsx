@@ -1,8 +1,8 @@
 import HeroShapeSplit from "@/components/sections/hero/HeroShapeSplit";
 import AboutStatementBand from "@/components/sections/about/AboutStatementBand";
+import CapabilitiesRows from "@/components/sections/capabilities/CapabilitiesRows";
 import ProcessBentoPanels from "@/components/sections/features/ProcessBentoPanels";
-import TeamCoverflowCards from "@/components/sections/team/TeamCoverflowCards";
-import TestimonialPortraitQuote from "@/components/sections/testimonial/TestimonialPortraitQuote";
+import WatchOurCrews from "@/components/sections/crews/WatchOurCrews";
 import FaqHairlineIndex from "@/components/sections/faq/FaqHairlineIndex";
 import ContactUnderlineForm from "@/components/sections/contact/ContactUnderlineForm";
 import ModelStage from "@/components/kit/ModelStage";
@@ -37,19 +37,21 @@ export default function HomePage() {
 
       <div id="hero" data-webild-section="HeroShapeSplit" data-webild-section-id="HeroShapeSplit-1" data-section="hero" className="relative z-[45]">
         <HeroShapeSplit
-          tag="NYC & L.I."
+          tag="NEW YORK CITY · LONG ISLAND"
           title="VINANZA STAFFING"
           description="Professional event staffing for caterers and event planners across New York City and Long Island."
           primaryButton={{
             text: "Request staffing",
-            href: "#contact"
+            href: "#contact",
+            variant: "solid"
           }}
           secondaryButton={{
             text: "Capabilities",
-            href: "#about"
+            href: "#capabilities",
+            variant: "outline"
           }}
           scrollLabel="Scroll to discover"
-          introDelay={1.7}
+          introDelay={2.5}
         />
       </div>
 
@@ -57,24 +59,52 @@ export default function HomePage() {
         <AboutStatementBand
           tag="01 / ABOUT US"
           title="Premier Event Staffing for NYC & Long Island"
-          description="We provide captains, servers, bartenders, and kitchen teams for caterers and planners, ensuring flawless event execution."
+          description="We provide captains, servers, bartenders, and kitchen teams for caterers and event planners, ensuring flawless event execution across New York City and Long Island."
           button={{
             text: "Our Standards",
             href: "#process"
           }}
           visionTag="02 / EXCELLENCE"
           items={[
+            { title: "TRAINED & VETTED STAFF" },
+            { title: "FULLY INSURED" },
+            { title: "RELIABLE ON-TIME CREWS" },
+            { title: "NYC & LONG ISLAND COVERAGE" }
+          ]}
+        />
+      </div>
+
+      <div id="capabilities" data-webild-section="CapabilitiesRows" data-webild-section-id="CapabilitiesRows-1" data-section="capabilities" className="relative z-[45]">
+        <CapabilitiesRows
+          tag="02 / CAPABILITIES"
+          title="Event Staffing Capabilities"
+          items={[
             {
-              title: "LEADERSHIP"
+              number: "01",
+              title: "Waiters / Servers",
+              description: "Punctual, polished table service, passed hors d'oeuvres, and formal banquet execution."
             },
             {
-              title: "EXPERTISE"
+              number: "02",
+              title: "Bartenders",
+              description: "Skilled mixologists and beverage handlers focused on speed, precision, and guest hospitality."
             },
             {
-              title: "PRECISION"
+              number: "03",
+              title: "Captains",
+              description: "Experienced on-site event leads managing floor flow, staff timelines, and client communication."
+            },
+            {
+              number: "04",
+              title: "Kitchen Staff",
+              description: "Efficient prep cooks, dishwashers, and back-of-house assistants supporting your culinary team."
+            },
+            {
+              number: "05",
+              title: "Event Support Crew",
+              description: "Versatile setup, breakdown, heavy lifting, and logistical support personnel to keep operations smooth."
             }
           ]}
-          line="✦ Dedicated crews for every event."
         />
       </div>
 
@@ -82,11 +112,11 @@ export default function HomePage() {
         <ProcessBentoPanels
           tag="03 / STANDARDS"
           title="Clear standards on every booking"
-          description="We remove operational risk so caterers can focus on food and guests."
+          description="We remove operational risk so caterers and planners can focus on food and guests."
           items={[
             {
-              title: "Trained and vetted",
-              description: "Every crew member undergoes screening and hospitality training."
+              title: "Trained & vetted staff",
+              description: "Every crew member is trained and vetted before working an event."
             },
             {
               title: "Fully insured",
@@ -99,84 +129,30 @@ export default function HomePage() {
             {
               title: "Punctual arrival",
               description: "Crews arrive in full uniform ready to work before doors open."
+            },
+            {
+              title: "Professional attire",
+              description: "Impeccably groomed personnel in classic formal service uniform."
+            },
+            {
+              title: "NYC & Long Island coverage",
+              description: "Full service coverage across all five boroughs, Long Island, and surrounding regions."
             }
           ]}
         />
       </div>
 
-      <div id="team" data-webild-section="TeamCoverflowCards" data-webild-section-id="TeamCoverflowCards-1" data-section="team" className="relative z-[45]">
-        <TeamCoverflowCards
-          tag="04 / CREW LEADERS"
-          title="Experienced event captains and leaders"
-          subline="Six leaders. One luxury standard."
-          items={[
-            {
-              name: "Kevin Okafor",
-              role: "Lead Event Captain",
-              imageSrc: "https://img.b2bpic.net/free-photo/successful-elegantly-dressed-man-wearing-black-classical-suit-bow-tie-looking-camera-studio-shot-dark-textured-wall_613910-21529.jpg"
-            },
-            {
-              name: "Megan Carter",
-              role: "Operations Manager",
-              imageSrc: "https://img.b2bpic.net/free-photo/blond-business-woman-sitting-couch_23-2148095778.jpg"
-            },
-            {
-              name: "Daniel Fletcher",
-              role: "Head Bartender",
-              imageSrc: "https://img.b2bpic.net/free-photo/handsome-bartender-making-drinking-cocktails-counter_1303-19954.jpg"
-            },
-            {
-              name: "Natalie Coleman",
-              role: "Staffing Coordinator",
-              imageSrc: "https://img.b2bpic.net/free-photo/business-successful-asian-businesswoman-red-blazer-showing-blank-digital-tablet-screen-looking_1258-158907.jpg"
-            },
-            {
-              name: "Andre Barnes",
-              role: "Kitchen Crew Lead",
-              imageSrc: "https://img.b2bpic.net/free-photo/chef-working-together-professional-kitchen_23-2149727982.jpg"
-            },
-            {
-              name: "Priya Bennett",
-              role: "Senior Event Captain",
-              imageSrc: "https://img.b2bpic.net/free-photo/successful-co-workers_1098-12711.jpg"
-            }
-          ]}
-        />
-      </div>
-
-      <div id="testimonial" data-webild-section="TestimonialPortraitQuote" data-webild-section-id="TestimonialPortraitQuote-1" data-section="testimonial" className="relative z-[45]">
-        <TestimonialPortraitQuote
-          label="Watch Our Crews"
-          title="Watch our crews on site"
-          items={[
-            {
-              quote: "Vinanza's captain led the floor seamlessly. The server crew arrived early in sharp attire and handled our gala setup with absolute precision.",
-              name: "Priya Bennett",
-              role: "Event Planner, NYC",
-              imageSrc: "https://img.b2bpic.net/free-photo/couple-having-date-night_23-2149218319.jpg",
-              imageAlt: "Couple having a date at night"
-            },
-            {
-              quote: "Their kitchen team and bartenders executed high-capacity buffet service without missing a beat. The 6-hour minimum booking made staffing completely reliable.",
-              name: "Andre Barnes",
-              role: "Catering Director, Long Island",
-              imageSrc: "https://img.b2bpic.net/free-photo/waiter-shirt-vest-holding-wooden-tray-looking-focused-front-view_176474-14586.jpg",
-              imageAlt: "Waiter in shirt, vest holding wooden tray and looking focused , front view."
-            },
-            {
-              quote: "From outdoor carving stations to full banquet room cleanup, Vinanza's vetted crew delivered luxury standard event execution for our private estate party.",
-              name: "Natalie Coleman",
-              role: "Private Host, Hamptons",
-              imageSrc: "https://img.b2bpic.net/free-photo/pretty-woman-with-tablet-park_23-2147779624.jpg",
-              imageAlt: "Pretty woman with tablet in park"
-            }
-          ]}
+      <div id="crews" data-webild-section="WatchOurCrews" data-webild-section-id="WatchOurCrews-1" data-section="crews" className="relative z-[45]">
+        <WatchOurCrews
+          tag="04 / WATCH OUR CREWS"
+          title="Watch Our Crews On Site"
+          description="See our captains, servers, bartenders, and kitchen staff executing events across NYC & Long Island."
         />
       </div>
 
       <div id="faq" data-webild-section="FaqHairlineIndex" data-webild-section-id="FaqHairlineIndex-1" data-section="faq" className="relative z-[45]">
         <FaqHairlineIndex
-          tag="06 / FAQ"
+          tag="05 / FAQ"
           title="Before you request staff"
           items={[
             {
@@ -232,7 +208,7 @@ export default function HomePage() {
               name: "details",
               label: "Event Details",
               type: "textarea",
-              placeholder: "Date, location, roles (6-hour min)",
+              placeholder: "Date, location, staff needed (6-hour min)",
               required: true
             }
           ]}

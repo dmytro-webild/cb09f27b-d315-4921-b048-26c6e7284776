@@ -16,15 +16,18 @@ type FooterWordmarkLandingProps = {
   className?: string;
 };
 
+const defaultLinks: Link[] = [
+  { text: "Instagram", href: "https://www.instagram.com/vinanzaeventstaffing/" },
+  { text: "About Us", href: "#about" },
+  { text: "Reserve Personnel", href: "#contact" },
+];
+
 export default function FooterWordmarkLanding({
-  brand = "Ostra",
+  brand = "VINANZA STAFFING",
   mark,
-  links = [
-    { text: "Privacy policy", href: "#" },
-    { text: "Terms of use", href: "#" },
-  ],
-  tagline = "Independent minds. Shared ambition.",
-  copyright = "© Ostra Studio 2026",
+  links = defaultLinks,
+  tagline = "Professional event staffing for caterers and event planners across New York City and Long Island.",
+  copyright = "© 2026 Vinanza LLC. All rights reserved.",
   ariaLabel,
   className,
 }: FooterWordmarkLandingProps) {

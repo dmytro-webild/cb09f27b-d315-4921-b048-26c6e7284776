@@ -18,16 +18,36 @@ type ProcessBentoPanelsProps = {
 };
 
 const defaultItems: Principle[] = [
-  { title: "Listen first", description: "We start with your goals, your customers and what is not working yet." },
-  { title: "Keep it clear", description: "One idea at a time, said simply, so people understand you fast." },
-  { title: "Build to last", description: "Work that holds up as you grow, and that your team can run on its own." },
-  { title: "Stay close", description: "A small team, regular check-ins and one person who owns the timeline." },
+  {
+    title: "Trained & vetted staff",
+    description: "Every crew member is trained and vetted before working an event.",
+  },
+  {
+    title: "Fully insured",
+    description: "Complete liability coverage giving caterers total peace of mind.",
+  },
+  {
+    title: "Captain-led crews",
+    description: "A dedicated on-site captain manages setup, staff, and timing.",
+  },
+  {
+    title: "Punctual arrival",
+    description: "Crews arrive in full uniform ready to work before doors open.",
+  },
+  {
+    title: "Professional attire",
+    description: "Impeccably groomed personnel in classic formal service uniform.",
+  },
+  {
+    title: "NYC & Long Island coverage",
+    description: "Full service coverage across all five boroughs, Long Island, and surrounding regions.",
+  },
 ];
 
 const ProcessBentoPanels = ({
-  tag = "03 / Our approach",
-  title = "How we work.",
-  description = "A few simple principles behind every project.",
+  tag = "03 / STANDARDS",
+  title = "Clear standards on every booking",
+  description = "We remove operational risk so caterers and planners can focus on food and guests.",
   items = defaultItems,
   ariaLabel,
   className,
@@ -46,7 +66,7 @@ const ProcessBentoPanels = ({
             whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
             viewport={{ once: true }}
             transition={{ duration: labelSteps * 0.02, ease: (t: number) => Math.ceil(t * labelSteps) / labelSteps }}
-            className="self-start whitespace-nowrap font-[family-name:var(--font-label)] text-[length:var(--text-label)] uppercase leading-[1.5]"
+            className="self-start whitespace-nowrap font-mono text-[length:var(--text-label)] uppercase leading-[1.5] text-accent"
           >
             {tag}
           </motion.p>
@@ -77,14 +97,14 @@ const ProcessBentoPanels = ({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: kit.base, ease: kit.ease, delay: 0.2 }}
-              className="max-w-[18rem] shrink-0 text-balance text-[length:var(--text-body-lg)] leading-[1.3] tracking-[-0.045em]"
+              className="max-w-[18rem] shrink-0 text-balance text-[length:var(--text-body-lg)] leading-[1.3] tracking-[-0.045em] text-muted-foreground"
             >
               {description}
             </motion.p>
           )}
         </div>
 
-        <ul className="mt-[clamp(1.5rem,3vw,3rem)] grid grid-cols-1 gap-[0.75rem] lg:grid-cols-2 lg:gap-[1rem] xl:grid-cols-4">
+        <ul className="mt-[clamp(1.5rem,3vw,3rem)] grid grid-cols-1 gap-[0.75rem] lg:grid-cols-2 lg:gap-[1rem] xl:grid-cols-3">
           {items.map((item, i) => (
             <motion.li
               key={i}
@@ -94,7 +114,7 @@ const ProcessBentoPanels = ({
               transition={{ duration: kit.slow, ease: kit.ease, delay: i * 0.08 }}
               className={cn("flex min-h-[15rem] flex-col justify-between gap-[2rem] p-[1.75rem] lg:min-h-[19rem]", i === 0 ? "bg-accent text-accent-foreground" : "kit-card")}
             >
-              <p className="font-[family-name:var(--font-label)] text-[length:var(--text-label)] uppercase leading-[1.5]">{`${String(i + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`}</p>
+              <p className="font-mono text-[length:var(--text-label)] uppercase leading-[1.5]">{`${String(i + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`}</p>
               <div className="flex flex-col gap-[0.75rem]">
                 <h3 className="text-balance text-[length:var(--text-h3)] leading-[1.02] [overflow-wrap:anywhere]">{item.title}</h3>
                 {item.description && <p className="max-w-[26rem] text-[length:var(--text-body)] leading-[1.5] tracking-[-0.025em] opacity-80">{item.description}</p>}

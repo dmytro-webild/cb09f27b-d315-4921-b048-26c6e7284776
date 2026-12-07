@@ -15,7 +15,7 @@ export default function Layout() {
             },
             {
               name: "Capabilities",
-              href: "#about"
+              href: "#capabilities"
             },
             {
               name: "Standards",
@@ -23,7 +23,7 @@ export default function Layout() {
             },
             {
               name: "Our Staff",
-              href: "#testimonial"
+              href: "#crews"
             },
             {
               name: "Contact",
