@@ -36,7 +36,7 @@ const mediaCards: MediaCard[] = [
   {
     id: "banquet-room",
     caption: "Banquet Room Setup",
-    videoSrc: "video://banquet room setup waiters event staff",
+    videoSrc: "https://storage.googleapis.com/webild/users/user_3GCXkgaOrxONyQE8SfG9tbExgNj/uploaded-1796623211985-gqa600lr.mp4",
     posterSrc: "https://img.b2bpic.net/free-photo/waiter-setting-tables-outdoors_23-2151961897.jpg",
   },
   {
