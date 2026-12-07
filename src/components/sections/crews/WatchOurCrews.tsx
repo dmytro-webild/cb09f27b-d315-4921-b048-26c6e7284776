@@ -24,7 +24,7 @@ const mediaCards: MediaCard[] = [
   {
     id: "carving-station",
     caption: "Carving Station",
-    videoSrc: "video://chef carving station luxury catering event",
+    videoSrc: "https://storage.googleapis.com/webild/users/user_3GCXkgaOrxONyQE8SfG9tbExgNj/uploaded-1796623109667-802k3jrp.mp4",
     posterSrc: "https://img.b2bpic.net/free-photo/front-view-chef-apron-cutting-raw-fish-chopping-board-flour-bowl-kitchen-table_179666-44286.jpg",
   },
   {
