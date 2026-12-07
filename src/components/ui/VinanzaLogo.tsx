@@ -6,26 +6,22 @@ const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 export function VinanzaEmblemSvg({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 100 100"
+      viewBox="0 0 100 93.64"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={cn("size-[1.75rem] shrink-0", className)}
       aria-hidden="true"
     >
-      {/* Open Hexagon Outer Frame */}
-      <path
-        d="M 28 24 L 8 52 L 28 94 L 72 94 L 92 52 L 72 24"
-        stroke="#d4af37"
-        strokeWidth="4.5"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
-      {/* Left Bar */}
-      <polygon points="30,90 41,90 41,26 30,37" fill="#d4af37" />
-      {/* Center Bar */}
-      <polygon points="44.5,90 55.5,90 55.5,17.5 50,6 44.5,17.5" fill="#d4af37" />
-      {/* Right Bar */}
-      <polygon points="59,90 70,90 70,37 59,26" fill="#d4af37" />
+      {/* CENTER BAR */}
+      <polygon points="50,0 57.25,9.33 57.25,93.64 42.75,93.64 42.75,9.33" fill="#d4af37" />
+      {/* LEFT BAR */}
+      <polygon points="39.44,13.37 39.44,93.64 26.46,93.64 26.46,29.84" fill="#d4af37" />
+      {/* RIGHT BAR */}
+      <polygon points="60.31,13.44 73.54,30.13 73.54,93.64 60.31,93.64" fill="#d4af37" />
+      {/* LEFT OUTLINE */}
+      <polygon points="23.41,33.52 0,63.74 22.65,93.64 50,93.64 50,89.82 24.04,89.82 4.29,63.80 23.41,39.12" fill="#d4af37" />
+      {/* RIGHT OUTLINE */}
+      <polygon points="76.59,33.52 100,63.74 77.35,93.64 50,93.64 50,89.82 75.96,89.82 95.71,63.80 76.59,39.12" fill="#d4af37" />
     </svg>
   );
 }
