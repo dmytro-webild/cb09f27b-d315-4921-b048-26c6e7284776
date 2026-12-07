@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import useMenuDialog from "@/components/kit/useMenuDialog";
@@ -16,20 +14,22 @@ type NavbarMenuPillProps = {
   closeText?: string;
 };
 
+const defaultNavItems: NavItem[] = [
+  { name: "About Us", href: "#about" },
+  { name: "Capabilities", href: "#capabilities" },
+  { name: "Standards", href: "#process" },
+  { name: "Our Staff", href: "#crews" },
+  { name: "Contact", href: "#contact" },
+];
+
 const EXPO_OUT = [0.19, 1, 0.22, 1] as const;
 
 const NavbarMenuPill = ({
-  brand = "Ostra",
+  brand = "VINANZA",
   logoSrc,
   mark,
-  navItems = [
-    { name: "Studio", href: "#about" },
-    { name: "Work", href: "#gallery" },
-    { name: "Services", href: "#services" },
-    { name: "Pricing", href: "#pricing" },
-    { name: "Contact", href: "#contact" },
-  ],
-  contact = { text: "hello@ostra.studio", href: "mailto:hello@ostra.studio" },
+  navItems = defaultNavItems,
+  contact = { text: "Request Staffing", href: "#contact" },
   menuText = "Menu",
   closeText = "Close",
 }: NavbarMenuPillProps) => {
@@ -54,31 +54,51 @@ const NavbarMenuPill = ({
       <motion.nav
         aria-label="Main"
         style={{ y: open ? "0%" : y }}
-        className={`fixed inset-x-0 top-0 flex items-center justify-between py-[1.25rem] pl-[0.75rem] pr-[1.25rem] text-foreground lg:pl-[1.5rem] ${open ? "z-[56]" : "z-50"}`}
+        className={`fixed inset-x-0 top-0 flex items-center justify-between py-[1.25rem] pl-[1.25rem] pr-[1.25rem] text-foreground lg:pl-[2rem] lg:pr-[2rem] ${open ? "z-[56]" : "z-50"}`}
       >
-        <a href="#" className="flex min-w-0 items-center gap-[0.375rem]">
+        <a href="#" className="flex min-w-0 items-center gap-[0.5rem] group">
           {logoSrc ? (
-            <img src={logoSrc} alt="" loading="eager" decoding="async" className="size-[1.125rem] object-contain" />
+            <img src={logoSrc} alt={brand} loading="eager" decoding="async" className="size-[1.25rem] object-contain" />
           ) : (
-            <svg aria-hidden="true" viewBox="0 0 18 18" className="size-[1.125rem] shrink-0 fill-current">
-              <path d="M0 9a9 9 0 0 1 9-9v5.5A3.5 3.5 0 0 0 5.5 9Z" />
-              <path d="M9 0a9 9 0 0 1 9 9h-5.5A3.5 3.5 0 0 0 9 5.5Z" opacity="0.55" />
-              <path d="M18 9a9 9 0 0 1-9 9v-5.5A3.5 3.5 0 0 0 12.5 9Z" />
-              <path d="M9 18a9 9 0 0 1-9-9h5.5A3.5 3.5 0 0 0 9 12.5Z" opacity="0.55" />
+            <svg aria-hidden="true" viewBox="0 0 18 18" className="size-[1.25rem] shrink-0 fill-accent">
+              <path d="M9 0L11.025 6.975L18 9L11.025 11.025L9 18L6.975 11.025L0 9L6.975 6.975L9 0Z" />
             </svg>
           )}
-          <div className="flex items-start">
-            <p className="truncate text-[length:var(--text-body)] leading-[1.5] tracking-[-0.025em]">{brand}</p>
-            {mark && <p className="text-[length:var(--text-label)] leading-none text-accent">{mark}</p>}
+          <div className="flex items-baseline gap-1">
+            <p className="truncate text-[length:var(--text-body-lg)] leading-[1.2] tracking-[-0.025em] font-medium">{brand}</p>
+            {mark && <p className="text-[length:var(--text-label)] leading-none text-accent font-mono">{mark}</p>}
           </div>
         </a>
 
+        {/* Desktop Navigation Links */}
+        <div className="hidden lg:flex items-center gap-[2rem] font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)]">
+          {navItems.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="text-foreground/80 hover:text-accent transition-colors duration-300"
+            >
+              {item.name}
+            </a>
+          ))}
+        </div>
+
+        {/* Desktop Gold CTA Button */}
+        {contact && (
+          <div className="hidden lg:flex items-center">
+            <a href={contact.href} className="btn-primary min-h-[2.375rem] px-5">
+              <span className="btn-label">{contact.text}</span>
+            </a>
+          </div>
+        )}
+
+        {/* Mobile Menu Button Pill */}
         <button
           type="button"
           aria-expanded={open}
           aria-label={open ? closeText : menuText}
           onClick={() => setOpen((value) => !value)}
-          className="flex h-[2.75rem] shrink-0 items-center justify-center gap-[0.5625rem] rounded-full border border-foreground px-[1.0625rem] transition-colors duration-300 hover:bg-foreground hover:text-background"
+          className="lg:hidden flex h-[2.75rem] shrink-0 items-center justify-center gap-[0.5625rem] rounded-full border border-foreground/30 px-[1.0625rem] transition-colors duration-300 hover:bg-foreground hover:text-background"
         >
           <div aria-hidden="true" className="grid font-mono text-[length:var(--text-label)] uppercase leading-none">
             <p className={`col-start-1 row-start-1 transition-opacity duration-300 ${open ? "opacity-0" : "opacity-100"}`}>{menuText}</p>
@@ -109,7 +129,7 @@ const NavbarMenuPill = ({
               {navItems.map((item, i) => (
                 <li key={`${i}-${item.href}`} className="border-b border-border pb-[clamp(0.25rem,1svh,0.75rem)]">
                   <a href={item.href} onClick={() => setOpen(false)} className="group flex items-start gap-[clamp(0.75rem,2vw,1.5rem)]">
-                    <p className="pt-[0.6em] font-mono text-[length:var(--text-label)] text-muted-foreground">{String(i + 1).padStart(2, "0")}</p>
+                    <p className="pt-[0.6em] font-mono text-[length:var(--text-label)] text-accent">{String(i + 1).padStart(2, "0")}</p>
                     <div className="overflow-hidden pb-[0.15em] -mb-[0.15em]">
                       <motion.p
                         initial={reduce ? false : { y: "110%" }}
@@ -129,12 +149,11 @@ const NavbarMenuPill = ({
                 initial={reduce ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, ease: EXPO_OUT, delay: 0.4 }}
-                className="mx-auto mt-auto flex w-[var(--container)] justify-between gap-[1rem] pt-[2rem] font-mono text-[length:var(--text-label)] uppercase"
+                className="mx-auto mt-auto flex w-[var(--container)] justify-between items-center gap-[1rem] pt-[2rem]"
               >
-                <a href={contact.href} className="btn-link normal-case">
-                  {contact.text}
+                <a href={contact.href} onClick={() => setOpen(false)} className="btn-primary w-full justify-center">
+                  <span className="btn-label">{contact.text}</span>
                 </a>
-                <p className="text-muted-foreground">{brand}</p>
               </motion.div>
             )}
           </motion.div>

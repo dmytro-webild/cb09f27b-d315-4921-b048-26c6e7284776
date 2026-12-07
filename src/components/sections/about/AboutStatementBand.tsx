@@ -3,9 +3,11 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useKitMotion } from "@/components/kit/kitMotion";
+import Media from "@/components/kit/Media";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
+type Card = { title: string; description: string };
 type Word = { title: string };
 
 type AboutStatementBandProps = {
@@ -13,6 +15,9 @@ type AboutStatementBandProps = {
   title?: string;
   description?: string;
   button?: { text: string; href: string };
+  imageSrc?: string;
+  imageAlt?: string;
+  cards?: Card[];
   visionTag?: string;
   items?: Word[];
   line?: string;
@@ -20,35 +25,58 @@ type AboutStatementBandProps = {
   className?: string;
 };
 
+const defaultCards: Card[] = [
+  {
+    title: "Captains Who Lead Crews",
+    description: "Every assignment is managed on-site by an experienced captain who supervises setup, timing, and floor execution.",
+  },
+  {
+    title: "Specialized Catering Expertise",
+    description: "Our personnel are specifically trained for off-premise caterers, high-end private banquets, and estate events.",
+  },
+  {
+    title: "6-Hour Shift Minimum",
+    description: "Guaranteed 6-hour shift minimum per staff member to ensure dedicated setup, service, and complete breakdown.",
+  },
+];
+
+const defaultItems: Word[] = [
+  { title: "TRAINED & VETTED STAFF" },
+  { title: "FULLY INSURED" },
+  { title: "RELIABLE ON-TIME CREWS" },
+  { title: "NYC & LONG ISLAND COVERAGE" },
+];
+
 const MonoLabel = ({ tag }: { tag?: string }) => {
   const reduce = useReducedMotion();
   const typing = (tag?.length ?? 0) * 0.02;
   if (!tag) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-[14px] gap-y-1 font-mono text-[length:var(--text-label)] uppercase leading-[1.5] tracking-[var(--label-tracking)]">
-      {tag && (
-        <motion.p
-          initial={reduce ? false : { clipPath: "inset(0 100% 0 0)" }}
-          whileInView={{ clipPath: "inset(0 0% 0 0)" }}
-          viewport={{ once: true }}
-          transition={{ duration: typing, ease: "linear" }}
-          className="whitespace-nowrap text-foreground"
-        >
-          {tag}
-        </motion.p>
-      )}
+    <div className="flex flex-wrap items-center gap-x-[14px] gap-y-1 font-mono text-[length:var(--text-label)] uppercase leading-[1.5] tracking-[var(--label-tracking)] text-accent">
+      <motion.p
+        initial={reduce ? false : { clipPath: "inset(0 100% 0 0)" }}
+        whileInView={{ clipPath: "inset(0 0% 0 0)" }}
+        viewport={{ once: true }}
+        transition={{ duration: typing, ease: "linear" }}
+        className="whitespace-nowrap"
+      >
+        {tag}
+      </motion.p>
     </div>
   );
 };
 
 const AboutStatementBand = ({
-  tag = "01 / The studio",
-  title = "We shape brands and websites that turn one sharp idea into a place people want to stay.",
-  description = "From positioning and identity to interface design and build, we connect every part of how your brand shows up online.",
-  button = { text: "Our approach", href: "#process" },
-  visionTag = "02 / Vision",
-  items = [{ title: "FORM" }, { title: "MOTION" }, { title: "CRAFT" }],
-  line = "✦ A thought becomes a world.",
+  tag = "01 / ABOUT US",
+  title = "Premier Event Staffing for NYC & Long Island",
+  description = "We provide captains, servers, bartenders, and kitchen teams for caterers and event planners, ensuring flawless event execution across New York City and Long Island.",
+  button = { text: "Our Standards", href: "#process" },
+  imageSrc = "photo://luxury catering event staff captain managing banquet service",
+  imageAlt = "Vinanza event captain and crew preparing banquet service",
+  cards = defaultCards,
+  visionTag = "02 / EXCELLENCE",
+  items = defaultItems,
+  line = "",
   ariaLabel,
   className,
 }: AboutStatementBandProps) => {
@@ -70,7 +98,7 @@ const AboutStatementBand = ({
           aria-label={title}
           initial={reduce ? false : "hidden"}
           whileInView="show"
-          viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+          viewport={{ once: true }}
           transition={{ staggerChildren: 0.04, delayChildren: 0.15 }}
           className="mt-7 max-w-[17em] text-[length:var(--text-h2)] leading-[1.05] lg:mt-10"
         >
@@ -86,28 +114,54 @@ const AboutStatementBand = ({
             </div>
           ))}
         </motion.h2>
-        <div className="mt-[clamp(1.5rem,3vw,3rem)] grid gap-[clamp(1.5rem,3vw,3rem)] lg:grid-cols-12 lg:gap-[var(--gap)]">
-          {(description || button) && (
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: slow, ease, delay: 0.2 }}
-              className="flex flex-col items-start gap-[30px] lg:col-span-5 lg:col-start-8 xl:col-span-4 xl:col-start-9"
-            >
-              {description && <p className="max-w-[24em] text-[length:var(--text-body-lg)] leading-[1.3]">{description}</p>}
-              {button && (
-                <a href={button.href} className="btn-link w-[15rem] max-w-full justify-between">
-                  <p className="whitespace-nowrap">{button.text}</p>
-                  <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.2">
-                    <path d="M3 9l6-6M4 3h5v5" />
-                  </svg>
-                </a>
-              )}
-            </motion.div>
+
+        <div className="mt-[clamp(1.5rem,3vw,3rem)] grid gap-[clamp(1.5rem,3vw,3rem)] lg:grid-cols-12 lg:gap-[var(--gap)] items-start">
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: slow, ease, delay: 0.2 }}
+            className="flex flex-col items-start gap-6 lg:col-span-6"
+          >
+            {description && <p className="max-w-[30em] text-[length:var(--text-body-lg)] leading-[1.4] text-foreground">{description}</p>}
+            {button && (
+              <a href={button.href} className="btn-link w-[15rem] max-w-full justify-between">
+                <p className="whitespace-nowrap">{button.text}</p>
+                <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.2">
+                  <path d="M2.5 9.5l7-7M3.5 2.5h6v6" />
+                </svg>
+              </a>
+            )}
+          </motion.div>
+          {imageSrc && (
+            <div className="lg:col-span-6 relative aspect-[4/3] w-full overflow-hidden kit-card border border-foreground/15">
+              <Media src={imageSrc} alt={imageAlt} className="size-full object-cover" />
+            </div>
           )}
         </div>
+
+        {cards.length > 0 && (
+          <div className="mt-[clamp(1.5rem,3vw,3rem)] grid grid-cols-1 md:grid-cols-3 gap-[1rem] border-t border-foreground/15 pt-[clamp(1.5rem,3vw,2.5rem)]">
+            {cards.map((card, idx) => (
+              <motion.div
+                key={idx}
+                initial={reduce ? false : { opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: slow, ease, delay: idx * 0.08 }}
+                className="kit-card flex flex-col justify-between gap-4 p-6"
+              >
+                <p className="font-mono text-[length:var(--text-label)] uppercase text-accent">0{idx + 1}</p>
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-[length:var(--text-h3)] leading-[1.1]">{card.title}</h3>
+                  <p className="text-[length:var(--text-body)] text-muted-foreground leading-relaxed">{card.description}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
       </div>
+
       <div ref={bandRef} className="flex flex-col gap-7 pt-[var(--section-space)] lg:gap-9">
         <div className="mx-auto w-[var(--container)]">
           <MonoLabel tag={visionTag} />
@@ -119,14 +173,14 @@ const AboutStatementBand = ({
             className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,color-mix(in_srgb,black_15%,transparent)_8%,black_38%,black_62%,color-mix(in_srgb,black_15%,transparent)_92%,transparent)]"
           >
             <motion.div style={reduce ? undefined : { x }} className="flex w-max items-center">
-              {[0, 1, 2].map((copy) =>
+              {[0, 1, 2, 3].map((copy) =>
                 items.map((item, index) => (
                   <div key={`${copy}-${index}`} aria-hidden="true" className="flex shrink-0 items-center">
-                    <p className="whitespace-nowrap px-[clamp(1rem,2.5vw,2.25rem)] text-[length:var(--text-h1)] leading-[1.05] tracking-[var(--heading-tracking)] [font-family:var(--font-heading)]">
+                    <p className="whitespace-nowrap px-[clamp(1rem,2.5vw,2.25rem)] text-[length:var(--text-h1)] leading-[1.05] tracking-[var(--heading-tracking)]">
                       {item.title}
                     </p>
                     <svg viewBox="0 0 16 16" className="size-[clamp(0.75rem,1.2vw,1.125rem)] shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth="1.4">
-                      <path d="M8 1v14M1 8h14" />
+                      <path d="M8 0L9.8 6.2L16 8L9.8 9.8L8 16L6.2 9.8L0 8L6.2 6.2L8 0Z" />
                     </svg>
                   </div>
                 )),
@@ -136,7 +190,7 @@ const AboutStatementBand = ({
         )}
         {line && (
           <div className="mx-auto w-[var(--container)]">
-            <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)]">{line}</p>
+            <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-muted-foreground">{line}</p>
           </div>
         )}
       </div>
