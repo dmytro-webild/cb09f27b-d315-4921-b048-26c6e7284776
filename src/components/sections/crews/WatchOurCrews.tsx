@@ -18,7 +18,7 @@ const mediaCards: MediaCard[] = [
   {
     id: "buffet-service",
     caption: "Buffet Service",
-    videoSrc: "video://catered buffet service event staffing crew setup",
+    videoSrc: "https://storage.googleapis.com/webild/users/user_3GCXkgaOrxONyQE8SfG9tbExgNj/uploaded-1796623084513-yvr06kgx.mp4",
     posterSrc: "https://img.b2bpic.net/free-photo/catering-buffet_74190-3793.jpg",
   },
   {
