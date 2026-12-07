@@ -6,7 +6,6 @@ import WatchOurCrews from "@/components/sections/crews/WatchOurCrews";
 import FaqHairlineIndex from "@/components/sections/faq/FaqHairlineIndex";
 import ContactUnderlineForm from "@/components/sections/contact/ContactUnderlineForm";
 import ModelStage from "@/components/kit/ModelStage";
-import LoaderWordmarkHandoff from "@/components/loaders/LoaderWordmarkHandoff";
 import VinanzaEmblemModel from "@/components/models/VinanzaEmblemModel";
 
 export default function HomePage() {
@@ -30,10 +29,6 @@ export default function HomePage() {
           lg: 2,
           sm: 2
         }}
-      />
-
-      <LoaderWordmarkHandoff
-        brand="VINANZA"
       />
 
       <div id="hero" data-webild-section="HeroShapeSplit" data-webild-section-id="HeroShapeSplit-1" data-section="hero" className="relative z-[45]">

@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { ReactLenis } from 'lenis/react'
 import { routes } from './routes'
 import Layout from './components/Layout'
+import IntroOverlay from './components/loaders/IntroOverlay'
 
 const pages = import.meta.glob('./pages/*.tsx')
 
@@ -215,7 +216,9 @@ function App() {
   useExternalLinksNewTab()
   useRenderProbe()
   return (
-    <ReactLenis root options={{ naiveDimensions: true }}>
+    <>
+      <IntroOverlay />
+      <ReactLenis root options={{ naiveDimensions: true }}>
       <RenderErrorBoundary>
         <Suspense
           fallback={
@@ -237,6 +240,7 @@ function App() {
         </Suspense>
       </RenderErrorBoundary>
     </ReactLenis>
+    </>
   )
 }
 
