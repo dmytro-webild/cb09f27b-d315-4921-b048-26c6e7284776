@@ -54,7 +54,7 @@ const mediaCards: MediaCard[] = [
   {
     id: "chef-attended",
     caption: "Chef-Attended Station",
-    videoSrc: "video://chef attended station catering staff action",
+    videoSrc: "https://storage.googleapis.com/webild/users/user_3GCXkgaOrxONyQE8SfG9tbExgNj/uploaded-1796623345003-riy4vc1f.mp4",
     posterSrc: "https://img.b2bpic.net/free-photo/male-chef-with-gloves-chopping-meat_23-2148763219.jpg",
   },
   {
