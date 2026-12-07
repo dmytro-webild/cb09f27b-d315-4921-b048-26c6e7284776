@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useKitMotion } from "@/components/kit/kitMotion";
@@ -44,11 +44,77 @@ const ContactUnderlineForm = ({
   const reduce = !!useReducedMotion();
   const live = !reduce;
   const { ease, base, slow } = useKitMotion();
-  const [active, setActive] = useState(0);
+  const [selectedQuantities, setSelectedQuantities] = useState<Record<string, number>>(() => {
+    if (services && services.length > 0) {
+      return { [services[0]]: 1 };
+    }
+    return {};
+  });
+  const [selectionError, setSelectionError] = useState(false);
+
   const form = useSiteForm();
   const words = title.trim().split(/\s+/);
   const rise = (i: number) => ({ hidden: { opacity: 0, y: 24 }, shown: { opacity: 1, y: 0, transition: { duration: slow * 0.7, ease, delay: 0.1 + i * 0.06 } } });
   const wipe = (i: number) => ({ hidden: { clipPath: "inset(0 100% 0 0)" }, shown: { clipPath: "inset(0 0% 0 0)", transition: { duration: slow, ease, delay: 0.15 + i * 0.06 } } });
+
+  const toggleService = (service: string) => {
+    setSelectedQuantities((prev) => {
+      const next = { ...prev };
+      if (service in next) {
+        delete next[service];
+      } else {
+        next[service] = 1;
+      }
+      if (Object.keys(next).length > 0) {
+        setSelectionError(false);
+      }
+      return next;
+    });
+  };
+
+  const updateQuantity = (service: string, delta: number) => {
+    setSelectedQuantities((prev) => {
+      const current = prev[service] ?? 1;
+      const baseVal = current > 0 ? current : 1;
+      const nextVal = Math.max(1, Math.min(200, baseVal + delta));
+      return { ...prev, [service]: nextVal };
+    });
+  };
+
+  const setQuantityValue = (service: string, rawValue: string) => {
+    if (rawValue === "") {
+      setSelectedQuantities((prev) => ({ ...prev, [service]: 0 }));
+      return;
+    }
+    const parsed = parseInt(rawValue, 10);
+    if (!isNaN(parsed)) {
+      const clamped = Math.max(1, Math.min(200, parsed));
+      setSelectedQuantities((prev) => ({ ...prev, [service]: clamped }));
+    }
+  };
+
+  const handleBlurQuantity = (service: string) => {
+    setSelectedQuantities((prev) => {
+      const val = prev[service];
+      const clamped = Math.max(1, Math.min(200, val && val > 0 ? val : 1));
+      return { ...prev, [service]: clamped };
+    });
+  };
+
+  const selectedEntries = Object.entries(selectedQuantities);
+  const formattedStaffList = selectedEntries.length > 0
+    ? `Staff requested:\n` + selectedEntries.map(([name, qty]) => `- ${name}: ${qty > 0 ? qty : 1}`).join("\n")
+    : "";
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (selectedEntries.length === 0) {
+      setSelectionError(true);
+      return;
+    }
+    setSelectionError(false);
+    form.onSubmit(e);
+  };
 
   return (
     <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)] text-foreground", className)}>
@@ -128,7 +194,7 @@ const ContactUnderlineForm = ({
 
           {/* Contact Form */}
           <motion.form
-            onSubmit={form.onSubmit}
+            onSubmit={handleSubmit}
             initial={live ? "hidden" : false}
             whileInView="shown"
             viewport={{ once: true }}
@@ -171,23 +237,104 @@ const ContactUnderlineForm = ({
               >
                 <legend className="mb-[0.5rem] font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent">{servicesLabel}</legend>
                 <div className="flex flex-wrap gap-[0.5rem]">
-                  {services.map((service, i) => (
-                    <button
-                      key={`${service}-${i}`}
-                      type="button"
-                      aria-pressed={active === i}
-                      onClick={() => setActive(i)}
-                      className={cn(
-                        "min-h-[2.75rem] whitespace-nowrap border px-[0.875rem] font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] transition-colors",
-                        active === i ? "border-accent text-accent bg-accent/10" : "border-input text-muted-foreground hover:border-foreground hover:text-foreground"
-                      )}
-                      style={{ transitionDuration: `${base * 0.5}s` }}
-                    >
-                      {service}
-                    </button>
-                  ))}
+                  {services.map((service, i) => {
+                    const isSelected = service in selectedQuantities;
+                    return (
+                      <button
+                        key={`${service}-${i}`}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => toggleService(service)}
+                        className={cn(
+                          "min-h-[2.75rem] whitespace-nowrap border px-[0.875rem] font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] transition-colors cursor-pointer select-none",
+                          isSelected ? "border-accent text-accent bg-accent/10" : "border-input text-muted-foreground hover:border-foreground hover:text-foreground"
+                        )}
+                        style={{ transitionDuration: `${base * 0.5}s` }}
+                      >
+                        {service}
+                      </button>
+                    );
+                  })}
                 </div>
-                <input type="hidden" name="service" value={services[active] ?? ""} />
+
+                {/* Quantity Stepper Rows for Selected Staff Types */}
+                <div className="flex flex-col gap-2.5 mt-1">
+                  <AnimatePresence initial={false}>
+                    {selectedEntries.map(([service, qty]) => (
+                      <motion.div
+                        key={service}
+                        initial={live ? { opacity: 0, height: 0, y: -6 } : false}
+                        animate={{ opacity: 1, height: "auto", y: 0 }}
+                        exit={{ opacity: 0, height: 0, y: -6 }}
+                        transition={{ duration: 0.25, ease: "easeOut" }}
+                        className="overflow-hidden"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-foreground/15 bg-card/60 p-3 sm:p-4">
+                          <div className="flex items-center gap-2.5">
+                            <span className="inline-block size-2 bg-accent shrink-0" />
+                            <span className="font-mono text-[length:var(--text-body)] text-foreground font-medium uppercase tracking-[var(--label-tracking)]">
+                              {service}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-3 self-end sm:self-auto">
+                            <span className="font-mono text-[length:var(--text-label)] text-muted-foreground uppercase tracking-[var(--label-tracking)]">
+                              Quantity:
+                            </span>
+                            <div className="flex items-center border border-input bg-background/80">
+                              <button
+                                type="button"
+                                aria-label={`Decrease quantity for ${service}`}
+                                disabled={qty <= 1}
+                                onClick={() => updateQuantity(service, -1)}
+                                className="flex min-h-[40px] min-w-[40px] items-center justify-center text-foreground transition-colors hover:bg-accent/20 hover:text-accent disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-foreground border-r border-input font-mono text-lg select-none cursor-pointer disabled:cursor-not-allowed"
+                              >
+                                −
+                              </button>
+
+                              <input
+                                type="number"
+                                min={1}
+                                max={200}
+                                value={qty || ""}
+                                onChange={(e) => setQuantityValue(service, e.target.value)}
+                                onBlur={() => handleBlurQuantity(service)}
+                                aria-label={`Quantity for ${service}`}
+                                className="h-[40px] w-14 bg-transparent text-center font-mono text-[length:var(--text-body)] text-accent focus:outline-none focus:ring-1 focus:ring-accent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                              />
+
+                              <button
+                                type="button"
+                                aria-label={`Increase quantity for ${service}`}
+                                disabled={qty >= 200}
+                                onClick={() => updateQuantity(service, 1)}
+                                className="flex min-h-[40px] min-w-[40px] items-center justify-center text-foreground transition-colors hover:bg-accent/20 hover:text-accent disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-foreground border-l border-input font-mono text-lg select-none cursor-pointer disabled:cursor-not-allowed"
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+
+                  {selectionError && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="font-mono text-[length:var(--text-small)] text-accent border border-accent/40 bg-accent/10 p-3 flex items-center gap-2 mt-1"
+                    >
+                      <svg className="size-4 shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                      </svg>
+                      Please select at least one staff type.
+                    </motion.div>
+                  )}
+                </div>
+
+                <input type="hidden" name="service" value={formattedStaffList} />
+                <input type="hidden" name="staff_requested" value={formattedStaffList} />
               </motion.fieldset>
             )}
 
