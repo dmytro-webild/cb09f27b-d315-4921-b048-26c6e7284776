@@ -80,56 +80,62 @@ const LoaderWordmarkHandoff = ({ onComplete }: LoaderWordmarkHandoffProps) => {
             />
           )}
 
-          <svg viewBox="0 0 100 100" className="size-full overflow-visible" fill="none">
-            {/* Hexagon outline draws itself */}
-            <motion.path
-              d="M 28 24 L 8 52 L 28 94 L 72 94 L 92 52 L 72 24"
-              stroke="#d4af37"
-              strokeWidth="4.5"
-              strokeLinecap="square"
-              strokeLinejoin="miter"
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: 1 }}
-              transition={{ duration: 0.7, ease: "easeInOut" }}
+          <svg viewBox="0 0 100 93.64" className="size-full overflow-visible" fill="none">
+            {/* Left Outline Polygon */}
+            <motion.polygon
+              points="23.41,33.52 0,63.74 22.65,93.64 50,93.64 50,89.82 24.04,89.82 4.29,63.80 23.41,39.12"
+              fill="#d4af37"
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, ease: "easeInOut" }}
+            />
+
+            {/* Right Outline Polygon */}
+            <motion.polygon
+              points="76.59,33.52 100,63.74 77.35,93.64 50,93.64 50,89.82 75.96,89.82 95.71,63.80 76.59,39.12"
+              fill="#d4af37"
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, ease: "easeInOut" }}
             />
 
             {/* Left Bar - rises first */}
             <motion.polygon
-              points="30,90 41,90 41,26 30,37"
+              points="39.44,13.37 39.44,93.64 26.46,93.64 26.46,29.84"
               fill="#d4af37"
               initial={{ scaleY: 0, opacity: 0 }}
               animate={{
                 scaleY: step !== "drawing" ? 1 : 0,
                 opacity: step !== "drawing" ? 1 : 0,
               }}
-              style={{ transformOrigin: "bottom center" }}
+              style={{ transformOrigin: "50px 93.64px" }}
+              transition={{ duration: 0.5, ease: EXPO_OUT, delay: 0.1 }}
+            />
+
+            {/* Right Bar - rises first */}
+            <motion.polygon
+              points="60.31,13.44 73.54,30.13 73.54,93.64 60.31,93.64"
+              fill="#d4af37"
+              initial={{ scaleY: 0, opacity: 0 }}
+              animate={{
+                scaleY: step !== "drawing" ? 1 : 0,
+                opacity: step !== "drawing" ? 1 : 0,
+              }}
+              style={{ transformOrigin: "50px 93.64px" }}
               transition={{ duration: 0.5, ease: EXPO_OUT, delay: 0.1 }}
             />
 
             {/* Center Bar - rises last with chevron top */}
             <motion.polygon
-              points="44.5,90 55.5,90 55.5,17.5 50,6 44.5,17.5"
+              points="50,0 57.25,9.33 57.25,93.64 42.75,93.64 42.75,9.33"
               fill="#d4af37"
               initial={{ scaleY: 0, opacity: 0 }}
               animate={{
                 scaleY: step !== "drawing" ? 1 : 0,
                 opacity: step !== "drawing" ? 1 : 0,
               }}
-              style={{ transformOrigin: "bottom center" }}
+              style={{ transformOrigin: "50px 93.64px" }}
               transition={{ duration: 0.5, ease: EXPO_OUT, delay: 0.28 }}
-            />
-
-            {/* Right Bar - rises first */}
-            <motion.polygon
-              points="59,90 70,90 70,37 59,26"
-              fill="#d4af37"
-              initial={{ scaleY: 0, opacity: 0 }}
-              animate={{
-                scaleY: step !== "drawing" ? 1 : 0,
-                opacity: step !== "drawing" ? 1 : 0,
-              }}
-              style={{ transformOrigin: "bottom center" }}
-              transition={{ duration: 0.5, ease: EXPO_OUT, delay: 0.1 }}
             />
           </svg>
         </div>
