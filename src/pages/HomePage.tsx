@@ -7,12 +7,13 @@ import FaqHairlineIndex from "@/components/sections/faq/FaqHairlineIndex";
 import ContactUnderlineForm from "@/components/sections/contact/ContactUnderlineForm";
 import ModelStage from "@/components/kit/ModelStage";
 import LoaderWordmarkHandoff from "@/components/loaders/LoaderWordmarkHandoff";
+import VinanzaEmblemModel from "@/components/models/VinanzaEmblemModel";
 
 export default function HomePage() {
   return (
     <>
       <ModelStage
-        shape="ribbon"
+        model={<VinanzaEmblemModel />}
         fixed={{
           sm: {
             y: 0.8,

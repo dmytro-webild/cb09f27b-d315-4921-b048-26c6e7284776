@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { VinanzaEmblemSvg } from "@/components/ui/VinanzaLogo";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -60,8 +61,9 @@ export default function FooterWordmarkLanding({
     <footer aria-label={ariaLabel ?? "Footer"} className={cn("relative pb-[var(--gutter)] pt-[clamp(2.5rem,1.8rem+2.8vw,3rem)] text-foreground", className)}>
       <div className="kit-glass mx-auto flex w-[var(--container)] flex-col px-[1.375rem] pt-[1.375rem] lg:px-[clamp(2rem,3.5vw,3.5rem)] lg:pt-[clamp(2rem,3.5vw,3.5rem)]">
         <div ref={rowRef} className="flex text-[length:var(--text-display)]">
-          <div ref={wordRef} aria-label={brand} role="img" className="flex w-max shrink-0 items-start">
-            <p aria-hidden="true" className="whitespace-nowrap font-medium leading-[0.9] tracking-[-0.065em]">
+          <div ref={wordRef} aria-label={brand} role="img" className="flex w-max shrink-0 items-center gap-[0.25em]">
+            <VinanzaEmblemSvg className="size-[0.8em] shrink-0" />
+            <p aria-hidden="true" className="whitespace-nowrap font-medium leading-[0.9] tracking-[-0.04em]">
               {brand}
             </p>
             {mark && (

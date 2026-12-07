@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import useMenuDialog from "@/components/kit/useMenuDialog";
+import { VinanzaEmblemSvg } from "@/components/ui/VinanzaLogo";
 
 type NavItem = { name: string; href: string };
 
@@ -56,16 +57,14 @@ const NavbarMenuPill = ({
         style={{ y: open ? "0%" : y }}
         className={`fixed inset-x-0 top-0 flex items-center justify-between py-[1.25rem] pl-[1.25rem] pr-[1.25rem] text-foreground lg:pl-[2rem] lg:pr-[2rem] ${open ? "z-[56]" : "z-50"}`}
       >
-        <a href="#" className="flex min-w-0 items-center gap-[0.5rem] group">
+        <a href="#" className="flex min-w-0 items-center gap-[0.625rem] group">
           {logoSrc ? (
-            <img src={logoSrc} alt={brand} loading="eager" decoding="async" className="size-[1.25rem] object-contain" />
+            <img src={logoSrc} alt={brand} loading="eager" decoding="async" className="size-[1.4rem] object-contain" />
           ) : (
-            <svg aria-hidden="true" viewBox="0 0 18 18" className="size-[1.25rem] shrink-0 fill-accent">
-              <path d="M9 0L11.025 6.975L18 9L11.025 11.025L9 18L6.975 11.025L0 9L6.975 6.975L9 0Z" />
-            </svg>
+            <VinanzaEmblemSvg className="size-[1.4rem] shrink-0" />
           )}
           <div className="flex items-baseline gap-1">
-            <p className="truncate text-[length:var(--text-body-lg)] leading-[1.2] tracking-[-0.025em] font-medium">{brand}</p>
+            <p className="truncate text-[length:var(--text-body-lg)] leading-[1.2] tracking-[0.12em] font-heading font-medium text-foreground">{brand}</p>
             {mark && <p className="text-[length:var(--text-label)] leading-none text-accent font-mono">{mark}</p>}
           </div>
         </a>

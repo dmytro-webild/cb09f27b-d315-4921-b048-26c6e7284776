@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 type LoaderWordmarkHandoffProps = {
@@ -10,98 +10,158 @@ type LoaderWordmarkHandoffProps = {
 
 const EXPO_OUT = [0.19, 1, 0.22, 1] as const;
 
-const LoaderWordmarkHandoff = ({ brand = "VINANZA", onComplete }: LoaderWordmarkHandoffProps) => {
+const LoaderWordmarkHandoff = ({ onComplete }: LoaderWordmarkHandoffProps) => {
   const reduce = useReducedMotion();
-  const [stage, setStage] = useState<"drawing" | "text" | "line" | "split" | "done">("drawing");
+  const [step, setStep] = useState<"drawing" | "bars" | "text" | "shimmer" | "exit" | "done">("drawing");
+
+  const skip = useCallback(() => {
+    window.dispatchEvent(new Event("kit:intro"));
+    setStep("done");
+    onComplete?.();
+  }, [onComplete]);
 
   useEffect(() => {
     if (reduce) {
-      window.dispatchEvent(new Event("kit:intro"));
-      setStage("done");
-      onComplete?.();
+      skip();
       return;
     }
 
-    // Sequence timing
-    const t1 = setTimeout(() => setStage("text"), 600);
-    const t2 = setTimeout(() => setStage("line"), 1200);
-    const t3 = setTimeout(() => {
-      setStage("split");
-      window.dispatchEvent(new Event("kit:intro"));
-    }, 1900);
+    const t1 = setTimeout(() => setStep("bars"), 600);
+    const t2 = setTimeout(() => setStep("text"), 1100);
+    const t3 = setTimeout(() => setStep("shimmer"), 1500);
     const t4 = setTimeout(() => {
-      setStage("done");
+      setStep("exit");
+      window.dispatchEvent(new Event("kit:intro"));
+    }, 2000);
+    const t5 = setTimeout(() => {
+      setStep("done");
       onComplete?.();
-    }, 2600);
+    }, 2500);
 
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
       clearTimeout(t4);
+      clearTimeout(t5);
     };
-  }, [reduce, onComplete]);
+  }, [reduce, onComplete, skip]);
 
-  if (reduce || stage === "done") return null;
+  if (reduce || step === "done") return null;
 
-  const isSplitting = stage === "split";
+  const isExiting = step === "exit";
 
   return (
-    <div aria-hidden="true" className="fixed inset-0 z-[60] pointer-events-none select-none">
-      {/* Top half screen curtain */}
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label="Skip intro animation"
+      onClick={skip}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") skip();
+      }}
+      className="fixed inset-0 z-[60] cursor-pointer select-none bg-[#0a0a0a]"
+    >
       <motion.div
-        initial={{ y: "0%" }}
-        animate={{ y: isSplitting ? "-100%" : "0%" }}
-        transition={{ duration: 0.7, ease: EXPO_OUT }}
-        className="absolute inset-x-0 top-0 h-1/2 bg-[#0a0a0a] border-b border-[#d4af37]/20"
-      />
-
-      {/* Bottom half screen curtain */}
-      <motion.div
-        initial={{ y: "0%" }}
-        animate={{ y: isSplitting ? "100%" : "0%" }}
-        transition={{ duration: 0.7, ease: EXPO_OUT }}
-        className="absolute inset-x-0 bottom-0 h-1/2 bg-[#0a0a0a] border-t border-[#d4af37]/20"
-      />
-
-      {/* Content overlay container */}
-      <motion.div
-        animate={{ opacity: isSplitting ? 0 : 1 }}
-        transition={{ duration: 0.3, ease: EXPO_OUT }}
-        className="fixed inset-0 z-[61] flex flex-col items-center justify-center"
+        initial={{ opacity: 1 }}
+        animate={{ opacity: isExiting ? 0 : 1, scale: isExiting ? 1.03 : 1 }}
+        transition={{ duration: 0.5, ease: EXPO_OUT }}
+        className="fixed inset-0 flex flex-col items-center justify-center p-6 bg-[#0a0a0a]"
       >
-        {/* Step 1: Gold diamond outline drawing itself */}
-        <div className="relative size-16 md:size-20 flex items-center justify-center">
-          <svg viewBox="0 0 100 100" className="size-full overflow-visible">
-            <motion.polygon
-              points="50,5 95,50 50,95 5,50"
-              fill="none"
+        {/* Emblem Container */}
+        <div className="relative size-32 md:size-40 flex items-center justify-center">
+          {/* Shimmer sweep layer */}
+          {step === "shimmer" && (
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: "200%" }}
+              transition={{ duration: 0.7, ease: "easeInOut" }}
+              className="absolute inset-0 bg-gradient-to-r from-transparent via-[#d4af37]/40 to-transparent pointer-events-none z-10"
+            />
+          )}
+
+          <svg viewBox="0 0 100 100" className="size-full overflow-visible" fill="none">
+            {/* Hexagon outline draws itself */}
+            <motion.path
+              d="M 28 24 L 8 52 L 28 94 L 72 94 L 92 52 L 72 24"
               stroke="#d4af37"
-              strokeWidth="2"
+              strokeWidth="4.5"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
               initial={{ pathLength: 0, opacity: 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
-              transition={{ duration: 0.8, ease: "easeInOut" }}
+              transition={{ duration: 0.7, ease: "easeInOut" }}
+            />
+
+            {/* Left Bar - rises first */}
+            <motion.polygon
+              points="30,90 41,90 41,26 30,37"
+              fill="#d4af37"
+              initial={{ scaleY: 0, opacity: 0 }}
+              animate={{
+                scaleY: step !== "drawing" ? 1 : 0,
+                opacity: step !== "drawing" ? 1 : 0,
+              }}
+              style={{ transformOrigin: "bottom center" }}
+              transition={{ duration: 0.5, ease: EXPO_OUT, delay: 0.1 }}
+            />
+
+            {/* Center Bar - rises last with chevron top */}
+            <motion.polygon
+              points="44.5,90 55.5,90 55.5,17.5 50,6 44.5,17.5"
+              fill="#d4af37"
+              initial={{ scaleY: 0, opacity: 0 }}
+              animate={{
+                scaleY: step !== "drawing" ? 1 : 0,
+                opacity: step !== "drawing" ? 1 : 0,
+              }}
+              style={{ transformOrigin: "bottom center" }}
+              transition={{ duration: 0.5, ease: EXPO_OUT, delay: 0.28 }}
+            />
+
+            {/* Right Bar - rises first */}
+            <motion.polygon
+              points="59,90 70,90 70,37 59,26"
+              fill="#d4af37"
+              initial={{ scaleY: 0, opacity: 0 }}
+              animate={{
+                scaleY: step !== "drawing" ? 1 : 0,
+                opacity: step !== "drawing" ? 1 : 0,
+              }}
+              style={{ transformOrigin: "bottom center" }}
+              transition={{ duration: 0.5, ease: EXPO_OUT, delay: 0.1 }}
             />
           </svg>
         </div>
 
-        {/* Step 2: "VINANZA" fades up in gold below */}
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: stage !== "drawing" ? 1 : 0, y: stage !== "drawing" ? 0 : 12 }}
-          transition={{ duration: 0.6, ease: EXPO_OUT }}
-          className="mt-6 font-heading text-2xl md:text-3xl tracking-[0.35em] text-[#d4af37] font-medium uppercase"
-        >
-          {brand}
-        </motion.p>
+        {/* Wordmark & Subtext */}
+        <div className="mt-6 flex flex-col items-center text-center overflow-hidden">
+          <motion.h2
+            initial={{ opacity: 0, y: 16, letterSpacing: "0.5em" }}
+            animate={{
+              opacity: step !== "drawing" && step !== "bars" ? 1 : 0,
+              y: step !== "drawing" && step !== "bars" ? 0 : 16,
+              letterSpacing: step !== "drawing" && step !== "bars" ? "0.22em" : "0.5em",
+            }}
+            transition={{ duration: 0.6, ease: EXPO_OUT }}
+            className="font-heading text-2xl md:text-3xl font-medium uppercase text-[#f5efe0]"
+          >
+            VINANZA
+          </motion.h2>
 
-        {/* Step 3: Thin gold horizontal line expands across center */}
-        <motion.div
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: stage === "line" || stage === "split" ? 1 : 0 }}
-          transition={{ duration: 0.6, ease: EXPO_OUT }}
-          className="absolute inset-x-0 top-1/2 h-[1px] bg-[#d4af37] -translate-y-1/2 origin-center"
-        />
+          <motion.p
+            initial={{ opacity: 0, y: 10, letterSpacing: "0.5em" }}
+            animate={{
+              opacity: step !== "drawing" && step !== "bars" ? 1 : 0,
+              y: step !== "drawing" && step !== "bars" ? 0 : 10,
+              letterSpacing: step !== "drawing" && step !== "bars" ? "0.38em" : "0.5em",
+            }}
+            transition={{ duration: 0.6, ease: EXPO_OUT, delay: 0.15 }}
+            className="mt-2 font-serif text-xs md:text-sm font-normal uppercase text-[#d4af37]"
+          >
+            EVENT STAFFING
+          </motion.p>
+        </div>
       </motion.div>
     </div>
   );
