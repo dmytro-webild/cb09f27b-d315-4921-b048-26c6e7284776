@@ -48,7 +48,7 @@ const mediaCards: MediaCard[] = [
   {
     id: "fresh-fruit",
     caption: "Fresh Fruit Display",
-    videoSrc: "video://fresh fruit display catering staff event",
+    videoSrc: "https://storage.googleapis.com/webild/users/user_3GCXkgaOrxONyQE8SfG9tbExgNj/uploaded-1796623332645-v3ovcvq1.mp4",
     posterSrc: "https://img.b2bpic.net/free-photo/glass-vase-with-grape-stand-dinner-table-with-fruits_1304-3746.jpg",
   },
   {
