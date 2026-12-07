@@ -60,7 +60,7 @@ const mediaCards: MediaCard[] = [
   {
     id: "kitchen-team",
     caption: "Kitchen Team at Work",
-    videoSrc: "video://kitchen team at work catering staff prep",
+    videoSrc: "https://storage.googleapis.com/webild/users/user_3GCXkgaOrxONyQE8SfG9tbExgNj/uploaded-1796623364831-k0b4z5hr.mp4",
     posterSrc: "https://img.b2bpic.net/free-photo/chef-working-together-professional-kitchen_23-2149727999.jpg",
   },
 ];
